@@ -4,7 +4,7 @@
 
 # Sema for Zed
 
-**[Sema](https://sema-lang.com) support for [Zed](https://zed.dev)** — grammar, debugger, and MCP server.
+**[Sema](https://sema-lang.com) support for [Zed](https://zed.dev)** — grammar, language server, and debugger.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/sema-lisp/zed-sema/ci.yml?branch=main&label=CI&logo=github)](https://github.com/sema-lisp/zed-sema/actions)
 [![License](https://img.shields.io/github/license/sema-lisp/zed-sema?color=c8a855)](LICENSE)
@@ -36,7 +36,6 @@ The [tree-sitter-sema](https://github.com/sema-lisp/tree-sitter-sema) grammar is
 - **Vim text objects** — `af`/`if` for function definitions (`define`, `defun`, `lambda`, `fn`, `defmacro`), `ac`/`ic` for agents and tools (`defagent`, `deftool`), plus comment objects.
 - **Runnables & tasks** — a gutter play button (▶) on each top-level form that runs the current file through the `sema-run` task, backed by the `sema` CLI.
 - **Debugging (DAP)** — launch-and-debug `.sema` programs via Sema's debug adapter (`sema dap`): breakpoints, stepping, and variable inspection. Pick **Sema** in Zed's debugger, or add a launch config (see below).
-- **MCP server** — the extension registers Sema's MCP context server (`sema mcp`), exposing Sema's tools (eval, build, notebook, docs) to Zed's agent panel.
 - **Secret redaction** — string arguments to `llm/configure`, `llm/define-provider`, and `llm/auto-configure` are hidden during screen sharing.
 
 ## Requirements
@@ -92,19 +91,19 @@ The adapter runs `sema dap` over stdio (the `sema` binary is resolved from your 
 
 ### MCP server
 
-The `sema` MCP context server is registered automatically; enable it in Zed's agent panel to give the assistant access to Sema's tools (eval, build, notebook, docs). It runs `sema mcp`.
+The extension does not register Sema's MCP server. Zed no longer accepts MCP servers in extensions; it is moving them to the [official MCP registry](https://registry.modelcontextprotocol.io/), where Sema is published as `com.sema-lang/sema`.
 
-> **If the MCP server fails to start** (`Broken pipe` / timeout), it's because Zed launched from the GUI can't find `sema` on its `PATH` — the context-server API can't resolve it the way the LSP/debugger can. Point Zed at the full path in your settings:
->
-> ```json
-> {
->   "context_servers": {
->     "sema": { "command": { "path": "/Users/you/.cargo/bin/sema", "arguments": ["mcp"] } }
->   }
-> }
-> ```
->
-> (Find the path with `which sema`.) The extension honors this override.
+To use Sema's tools (eval, build, notebook, docs) in the agent panel, add the server yourself: **Settings → AI → MCP Servers → Add Server → Add Local Server**, or put this in your settings file:
+
+```json
+{
+  "context_servers": {
+    "sema": { "command": "sema", "args": ["mcp"] }
+  }
+}
+```
+
+If the server fails to start (`Broken pipe` or a timeout), Zed cannot find `sema` on its `PATH`. Use the full path from `which sema` as `command`.
 
 ## Links
 
@@ -117,7 +116,3 @@ The `sema` MCP context server is registered automatically; enable it in Zed's ag
 ## License
 
 [MIT](LICENSE) © [Helge Sverre](https://github.com/HelgeSverre)
-
-## Optional theme
-
-Copy `extras/themes/sema.json` to `~/.config/zed/themes/sema.json` to install the Sema theme manually. Zed requires themes and language support to be published as separate extensions.
