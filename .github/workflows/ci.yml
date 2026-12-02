@@ -57,7 +57,7 @@ jobs:
         with:
           targets: wasm32-wasip1
           components: rustfmt
-      - name: Build the Rust extension (DAP + MCP)
+      - name: Build the Rust extension (LSP + DAP)
         run: cargo build --release --target wasm32-wasip1
       - name: Check formatting
         run: cargo fmt --check

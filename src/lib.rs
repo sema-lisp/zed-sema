@@ -1,17 +1,15 @@
 //! Zed extension for the Sema language.
 //!
 //! Beyond the tree-sitter grammar and language config (declared in
-//! `extension.toml`), this provides three runtime integrations backed by the
+//! `extension.toml`), this provides two runtime integrations backed by the
 //! `sema` binary:
 //!
 //! - **Language server** (`sema lsp`) — completions, hover, go-to-def, etc.
 //! - **Debug adapter** (`sema dap`) — launch-and-debug `.sema` programs.
-//! - **MCP context server** (`sema mcp`) — expose Sema's tools to the agent panel.
 
 use zed_extension_api::{
-    self as zed, serde_json, settings::ContextServerSettings, Command, ContextServerId,
-    DebugAdapterBinary, DebugConfig, DebugRequest, DebugScenario, DebugTaskDefinition,
-    LanguageServerId, Project, Result, StartDebuggingRequestArguments,
+    self as zed, serde_json, Command, DebugAdapterBinary, DebugConfig, DebugRequest, DebugScenario,
+    DebugTaskDefinition, LanguageServerId, Result, StartDebuggingRequestArguments,
     StartDebuggingRequestArgumentsRequest, Worktree,
 };
 
@@ -44,36 +42,6 @@ impl zed::Extension for SemaExtension {
             // Inherit the worktree shell env so the server picks up the user's
             // PATH and any provider keys.
             env: worktree.shell_env(),
-        })
-    }
-
-    // ── MCP context server: `sema mcp` ──────────────────────────────────
-    fn context_server_command(
-        &mut self,
-        context_server_id: &ContextServerId,
-        project: &Project,
-    ) -> Result<Command> {
-        // The context-server API can't resolve a binary from $PATH (it gets a
-        // Project, not a Worktree, so there's no `which`). Honor a user-provided
-        // command override in settings — `context_servers.sema.command` — so
-        // users whose GUI PATH lacks the `sema` install can point at it; else
-        // default to bare `sema mcp`.
-        if let Ok(ContextServerSettings {
-            command: Some(cmd), ..
-        }) = ContextServerSettings::for_project(context_server_id.as_ref(), project)
-        {
-            if let Some(path) = cmd.path {
-                return Ok(Command {
-                    command: path,
-                    args: cmd.arguments.unwrap_or_else(|| vec!["mcp".to_string()]),
-                    env: cmd.env.map(|e| e.into_iter().collect()).unwrap_or_default(),
-                });
-            }
-        }
-        Ok(Command {
-            command: "sema".to_string(),
-            args: vec!["mcp".to_string()],
-            env: vec![],
         })
     }
 

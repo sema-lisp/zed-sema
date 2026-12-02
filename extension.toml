@@ -1,8 +1,8 @@
 id = "sema"
 name = "Sema"
-version = "0.4.1"
+version = "0.5.0"
 schema_version = 1
-description = "Language support for Sema, a Lisp dialect with first-class LLM primitives — grammar, language server, debugger, and MCP server."
+description = "Language support for Sema, a Lisp dialect with first-class LLM primitives — grammar, language server, and debugger."
 repository = "https://github.com/sema-lisp/zed-sema"
 authors = ["Helge Sverre <helge.sverre@gmail.com>"]
 
@@ -18,6 +18,3 @@ language = "Sema"
 # Debug adapter — `sema dap` (stdio). Launch-and-debug .sema programs.
 [debug_adapters.sema]
 schema_path = "debug_adapter_schemas/sema.json"
-
-# MCP context server — `sema mcp`. Exposes Sema's tools to the agent panel.
-[context_servers.sema]
