@@ -1,6 +1,6 @@
 id = "sema"
 name = "Sema"
-version = "0.5.0"
+version = "0.5.1"
 schema_version = 1
 description = "Language support for Sema, a Lisp dialect with first-class LLM primitives — grammar, language server, and debugger."
 repository = "https://github.com/sema-lisp/zed-sema"
