@@ -52,20 +52,9 @@ See [sema-lang.com](https://sema-lang.com) for other install options.
 
 The extension draws a play button (▶) in the gutter next to each top-level form. (Zed only renders runnables anchored to nodes — there's no whole-file ▶ — so it's anchored to each form; clicking any of them runs the file.)
 
-**Zed doesn't let an extension bundle the task the ▶ runs**, so you add it once, yourself. Run `zed: open tasks` (a global `tasks.json` that applies to every project) or create a project `.zed/tasks.json`, and add:
+The extension ships the **sema run** task the ▶ triggers, so it works without setup. It runs `sema $ZED_FILE` in your project shell, so `sema` resolves from your `PATH`. You can also run it without the gutter via `zed: spawn task` → **sema run**.
 
-```json
-[
-  {
-    "label": "sema run",
-    "command": "sema",
-    "args": ["$ZED_FILE"],
-    "tags": ["sema-run"]
-  }
-]
-```
-
-The `tags` match the runnable's `sema-run` tag, so clicking a ▶ runs `sema` on the current file. Tasks run in your project shell, so `sema` resolves from your `PATH`. This is a one-time setup. You can also run it without the gutter via `zed: spawn task` → **sema run**.
+To change what the ▶ runs, add a task with `"tags": ["sema-run"]` to your global tasks (`zed: open tasks`) or to `.zed/tasks.json` in a project. Zed prefers those over the extension's task.
 
 ### Language Server (LSP)
 
